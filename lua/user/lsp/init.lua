@@ -13,6 +13,11 @@ require("lazydev")
 vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
 	pattern = { "*.nix" },
 	callback = function(ev)
+		-- Otter names its shadow buffers after the main path; URI buffers
+		-- (diffview://, fugitive://) collide with E95.
+		if vim.bo[ev.buf].buftype ~= "" or ev.file:match("^%a[%w+.-]*://") then
+			return
+		end
 		require("otter").activate(nil, true, true, nil)
 	end,
 })
