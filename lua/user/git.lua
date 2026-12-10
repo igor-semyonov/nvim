@@ -90,6 +90,11 @@ require("gitsigns").setup({
 			gs.diffthis("~")
 		end, { desc = "Diff against HEAD~" })
 		map("n", git_prefix .. "td", gs.toggle_deleted, { desc = "Toggle deleted lines" })
+		map("n", git_prefix .. "ti", function()
+			local on = gs.toggle_deleted()
+			gs.toggle_linehl(on)
+			gs.toggle_word_diff(on)
+		end, { desc = "Toggle inline diff" })
 
 		-- Text object
 		map({ "o", "x" }, "ih", ":<C-U>Gitsigns select_hunk<CR>", { desc = "Select hunk" })
