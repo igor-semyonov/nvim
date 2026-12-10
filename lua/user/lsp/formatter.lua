@@ -17,7 +17,13 @@ for _, entry in ipairs({
 	{ "sh", { "shfmt" }, { "languages", "shell" } },
 	{ "python", { "ruff_organize_imports", "ruff_format" }, { "languages", "python" } },
 	{ "cmake", { "gersemi" }, { "languages", "cmake" } },
-	{ "rust", { "rustfmt" }, { "languages", "rust" } },
+	{
+		"rust",
+		function(bufnr)
+			return require("user.verus").is_verus_buf(bufnr) and { "verusfmt" } or { "rustfmt" }
+		end,
+		{ "languages", "rust" },
+	},
 	{ "toml", { "taplo" }, nil }, -- core
 	{ "tex", { "latexindent" }, { "languages", "latex" } },
 	{ "typst", { "typstyle" }, { "languages", "typst" } },
@@ -48,6 +54,15 @@ require("conform").setup({
 	formatters = {
 		shfmt = {
 			prepend_args = { "-i", "4" },
+		},
+		-- Not built into conform; binary comes from the Verus project's devshell.
+		verusfmt = {
+			command = "verusfmt",
+			stdin = true,
+			-- stdin mode looks up rustfmt.toml from cwd; match file mode's lookup.
+			cwd = function(_, ctx)
+				return ctx.dirname
+			end,
 		},
 	},
 })

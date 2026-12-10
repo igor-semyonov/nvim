@@ -99,6 +99,17 @@ vim.api.nvim_create_autocmd("LspAttach", {
 local require_ok, rust_specific_opts = pcall(require, "user.lsp.settings.rust_analyzer")
 if require_ok then
 	rust_specific_opts = vim.tbl_deep_extend("keep", rust_specific_opts, opts)
+else
+	rust_specific_opts = vim.deepcopy(opts)
+end
+-- Verus crates get verus-analyzer (rust-analyzer fork that parses `verus!`)
+-- when it's on PATH, e.g. from the project's devshell. rustaceanvim evaluates
+-- `cmd` while starting the client for the current buffer.
+rust_specific_opts.cmd = function()
+	if require("user.verus").is_verus_buf() and vim.fn.executable("verus-analyzer") == 1 then
+		return { "verus-analyzer" }
+	end
+	return { "rust-analyzer" }
 end
 vim.g.rustaceanvim = {
 	server = rust_specific_opts,
