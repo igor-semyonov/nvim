@@ -6,6 +6,10 @@ local crosshair = "#081414"
 local term_bg = "#000000"
 local diff_unchanged_bg = "#141414" -- Normal/NormalNC in diffview windows (hook in git.lua)
 local diff_delete_bg = "#4a2400" -- dark orange
+local diff_delete_word_bg = "#6a3400" -- deleted words inside deleted (orange) virt lines
+-- gitsigns in-buffer lines (linehl / word_diff via <leader>hti)
+local gs_line_bg = "#05070f" -- added lines, near black
+local gs_word_bg = "#070a1a" -- changed/added words, near black blue
 local diff_changed_text_bg = "#0a0f28" -- changed chars (diffopt inline:char)
 local monk = "#80FF80"
 local monk_inverse = "#800080"
@@ -74,6 +78,11 @@ require("nightfox").setup({
 
 			-- git: gitsigns linehl has no bg on changed lines ({} not nil, to block fallback link)
 			GitSignsChangeLn = {},
+			GitSignsAddLn = { bg = gs_line_bg }, -- default fallback is DiffAdd (teal)
+			-- word diff / inline preview; default fallback is TermCursor (bright)
+			GitSignsAddInline = { bg = gs_word_bg },
+			GitSignsChangeInline = { bg = gs_word_bg },
+			GitSignsDeleteInline = { bg = diff_delete_word_bg },
 			DiffviewUnchanged = { bg = diff_unchanged_bg },
 			DiffviewDiffAdd = { bg = term_bg },
 			DiffviewDiffChange = { bg = term_bg },
