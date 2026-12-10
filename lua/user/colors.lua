@@ -1,6 +1,12 @@
 local dark_grey = "#666666"
 local bright_fg = "#EEEEEE"
 local crosshair = "#081414"
+-- diffview is inverted: unchanged lines get a bg, changed/added lines look bare.
+-- A group can't punch through to the transparent terminal bg, so "bare" = explicit terminal colour.
+local term_bg = "#000000"
+local diff_unchanged_bg = "#141414" -- Normal/NormalNC in diffview windows (hook in git.lua)
+local diff_delete_bg = "#4a2400" -- dark orange
+local diff_changed_text_bg = "#0a0f28" -- changed chars (diffopt inline:char)
 local monk = "#80FF80"
 local monk_inverse = "#800080"
 
@@ -65,6 +71,15 @@ require("nightfox").setup({
 
 			WarningMsg = { bg = "#FFAC00", fg = "#000000" },
 			ErrorMsg = { bg = "#FF2C00", fg = "#00FF80" },
+
+			-- git: gitsigns linehl has no bg on changed lines ({} not nil, to block fallback link)
+			GitSignsChangeLn = {},
+			DiffviewUnchanged = { bg = diff_unchanged_bg },
+			DiffviewDiffAdd = { bg = term_bg },
+			DiffviewDiffChange = { bg = term_bg },
+			DiffviewDiffText = { bg = diff_changed_text_bg },
+			-- diffview derives DiffviewDiffAddAsDelete (deleted lines) from DiffDelete, overwriting any direct override
+			DiffDelete = { bg = diff_delete_bg },
 		},
 	},
 })

@@ -468,6 +468,23 @@ neogit.setup({
 local keymap = vim.keymap.set
 keymap("n", git_prefix .. "n", "<cmd>Neogit<cr>", { desc = "Open Neogit" })
 
+-- enhanced_diff_hl remaps Diff* to Diffview* groups (see colors.lua)
+require("diffview").setup({
+	enhanced_diff_hl = true,
+	hooks = {
+		diff_buf_win_enter = function()
+			-- invert: grey bg on unchanged text; DiffTextAdd (nvim 0.12 inline diff) isn't remapped by diffview
+			vim.opt_local.winhl:append({
+				Normal = "DiffviewUnchanged",
+				NormalNC = "DiffviewUnchanged",
+				DiffTextAdd = "DiffviewDiffText",
+			})
+			-- nvim hardcodes an underline for bg-only CursorLine on diff lines (drawline.c); keep only the number
+			vim.opt_local.cursorlineopt = "number"
+		end,
+	},
+})
+
 local dvp = git_prefix .. "a"
 keymap("n", dvp .. "o", ":DiffviewOpen ", { desc = "DiffviewOpen" })
 keymap("n", dvp .. "c", "<cmd>DiffviewClose<cr>", { desc = "DiffviewClose" })
