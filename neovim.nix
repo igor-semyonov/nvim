@@ -174,7 +174,7 @@ inputs: {
         yamlfmt
         just
       ])
-      ++ lib.optionals pkgs.stdenv.isLinux [pkgs.wl-clipboard];
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.wl-clipboard];
   };
 
   # ---------------------------------------------------------------------------
