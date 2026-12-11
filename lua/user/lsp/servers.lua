@@ -112,12 +112,14 @@ rust_specific_opts.cmd = function()
 	return { "rust-analyzer" }
 end
 -- djinn crates: `cargo build` rejects unverified `fn`s; exempt analysis from
--- that gate so rust-analyzer doesn't flag every spec in progress.
+-- that gate so rust-analyzer doesn't flag every spec in progress. One
+-- rust-analyzer serves a whole workspace, so any djinn member turns it off
+-- (the variable is inert for non-djinn crates).
 local ra_settings = rust_specific_opts.settings or {}
 rust_specific_opts.settings = function(project_root, default_settings)
 	local settings = vim.tbl_deep_extend("force", default_settings or {}, ra_settings)
 	local djinn = require("user.djinn")
-	if djinn.is_djinn_buf() or (project_root and djinn.root(project_root .. "/Cargo.toml")) then
+	if djinn.is_djinn_buf() or (project_root and djinn.has_djinn_crate(project_root)) then
 		settings = vim.tbl_deep_extend("force", settings, {
 			["rust-analyzer"] = { cargo = { extraEnv = { DJINN_GATE = "off" } } },
 		})

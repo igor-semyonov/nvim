@@ -40,6 +40,30 @@ function M.root(path)
 	return nil
 end
 
+---Whether `dir` or a crate below it (a workspace member) is a djinn crate.
+---Bounded: skips dot-dirs (.git, .djinnscratch jails) and `target`.
+---@param dir string
+---@param depth? integer levels below `dir` to search (default 4)
+---@return boolean
+function M.has_djinn_crate(dir, depth)
+	depth = depth or 4
+	local manifest = dir .. "/Cargo.toml"
+	if vim.uv.fs_stat(manifest) and declares_djinn(manifest) then
+		return true
+	end
+	if depth == 0 then
+		return false
+	end
+	for name, kind in vim.fs.dir(dir) do
+		if kind == "directory" and name ~= "target" and name ~= "node_modules" and not name:match("^%.") then
+			if M.has_djinn_crate(dir .. "/" .. name, depth - 1) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 ---@param bufnr? integer defaults to the current buffer
 ---@return boolean
 function M.is_djinn_buf(bufnr)
